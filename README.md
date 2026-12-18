@@ -5,8 +5,6 @@ navigation bar (Home · Chat · Club House · News · Profile).
 Home shows a Mapbox / Apple-Maps-style 3D map built **only with Three.js** — no map SDK, no
 tiles, no API keys, no costs. Front-end only.
 
-![reference](docs/reference/mapbox3D_closer_example.jpeg)
-
 ## Quick start
 
 ```bash
