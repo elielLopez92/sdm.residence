@@ -1,0 +1,390 @@
+/* ---------- map container ---------- */
+.map-view {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--map-bg, #f3f2ee);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.map-view__canvas {
+  position: absolute;
+  inset: 0;
+}
+.map-view canvas {
+  display: block;
+  touch-action: none;
+  outline: none;
+}
+
+/* ---------- floating buttons ---------- */
+.map-stack {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 30;
+}
+.map-stack--left {
+  left: calc(var(--inset-left, 0px) + max(14px, env(safe-area-inset-left)));
+  bottom: calc(var(--inset-bottom, 0px) + 22px);
+  transition:
+    left 0.7s cubic-bezier(0.25, 0.9, 0.3, 1) 0.1s,
+    bottom 0.7s cubic-bezier(0.25, 0.9, 0.3, 1) 0.1s;
+}
+.map-stack--right {
+  right: max(14px, env(safe-area-inset-right));
+  bottom: calc(var(--inset-bottom, 0px) + 22px);
+  align-items: flex-end;
+  transition: bottom 0.7s cubic-bezier(0.25, 0.9, 0.3, 1) 0.1s;
+}
+.map-group {
+  display: flex;
+  flex-direction: column;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.22);
+}
+.map-group .map-btn {
+  border-radius: 0;
+  box-shadow: none;
+  border-bottom: 1px solid rgba(100, 116, 139, 0.2);
+}
+.map-group .map-btn:last-child {
+  border-bottom: 0;
+}
+
+.map-btn {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  font:
+    700 15px/1 'Inter',
+    system-ui,
+    sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 0.12s ease,
+    background-color 0.2s ease;
+}
+.map-btn:active {
+  transform: scale(0.93);
+}
+.map-btn:focus-visible {
+  outline: 3px solid #4d8dff;
+  outline-offset: 2px;
+}
+.map-btn--dark {
+  border-radius: 50%;
+  background: #232838;
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.3);
+}
+.map-btn--dark:hover {
+  background: #323a50;
+}
+.map-btn--light {
+  border-radius: 14px;
+  background: #fff;
+  color: #1d2433;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.22);
+}
+.map-btn--light:hover {
+  background: #f1f4f9;
+}
+.map-btn--small {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+:root[data-theme='dark'] .map-btn--light {
+  background: #2d3347;
+  color: #e8ecf8;
+}
+:root[data-theme='dark'] .map-btn--light:hover {
+  background: #394058;
+}
+.compass-needle {
+  display: grid;
+  place-items: center;
+  will-change: transform;
+}
+
+.map-info {
+  position: absolute;
+  right: max(14px, env(safe-area-inset-right));
+  top: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  z-index: 30;
+}
+.map-info__text {
+  margin: 0;
+  max-width: 260px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--surface, #fff);
+  color: var(--muted, #6b7488);
+  font-size: 12px;
+  line-height: 1.4;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.18);
+}
+
+/* ---------- points of interest (HTML over the canvas) ---------- */
+.poi {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  pointer-events: none;
+  transform: translateY(-4px);
+  opacity: 1;
+  transition: opacity 0.7s ease 0.35s;
+}
+/* logged out: the map is only a picture — icons and labels are hidden, then fade in */
+.app[data-auth='out'] .poi {
+  opacity: 0;
+  transition: none;
+}
+.app[data-auth='out'] .poi__icon {
+  pointer-events: none;
+}
+.poi__icon {
+  pointer-events: auto;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: var(--poi-color, #64748b);
+  color: #fff;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.35);
+  transition: transform 0.15s ease;
+}
+.poi__icon:hover,
+.poi--active .poi__icon {
+  transform: scale(1.18);
+}
+.poi__icon:focus-visible {
+  outline: 3px solid #4d8dff;
+  outline-offset: 2px;
+}
+.poi__label {
+  padding: 1px 6px;
+  border-radius: 6px;
+  font:
+    600 12px/1.3 'Inter',
+    system-ui,
+    sans-serif;
+  color: #5b3fb8;
+  background: rgba(255, 255, 255, 0.82);
+  white-space: nowrap;
+  text-shadow: none;
+}
+:root[data-theme='dark'] .poi__label {
+  color: #d8ccff;
+  background: rgba(35, 40, 56, 0.85);
+}
+
+/* ---------- info panel ---------- */
+.info-panel {
+  position: absolute;
+  z-index: 40;
+  left: 12px;
+  right: 12px;
+  bottom: calc(var(--inset-bottom, 0px) + 12px);
+  max-width: 420px;
+  margin-inline: auto;
+  padding: 18px 18px 16px;
+  border-radius: 20px;
+  background: var(--surface, #fff);
+  color: var(--text, #1d2433);
+  box-shadow: 0 10px 36px rgba(15, 23, 42, 0.32);
+  animation: panel-in 0.22s ease-out;
+}
+@media (min-width: 900px) {
+  .info-panel {
+    left: calc(var(--inset-left, 0px) + 84px);
+    right: auto;
+    top: 16px;
+    bottom: auto;
+    width: 340px;
+    margin: 0;
+  }
+}
+.info-panel__close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted, #6b7488);
+  cursor: pointer;
+}
+.info-panel__close:hover {
+  background: rgba(100, 116, 139, 0.15);
+}
+.info-panel__kicker {
+  margin: 0 0 2px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--primary, #2d3ad6);
+}
+.info-panel__title {
+  margin: 0 36px 10px 0;
+  font-size: 20px;
+  line-height: 1.2;
+}
+.info-panel__title--icon {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.info-panel__badge {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--poi-color, #64748b);
+  color: #fff;
+}
+.info-panel__text {
+  margin: 0;
+  color: var(--muted, #6b7488);
+  line-height: 1.45;
+}
+.info-panel dl {
+  margin: 0;
+}
+.info-panel__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 0;
+  border-top: 1px solid var(--border, rgba(20, 30, 60, 0.1));
+  font-size: 14px;
+}
+.info-panel dt {
+  color: var(--muted, #6b7488);
+}
+.info-panel dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- error ---------- */
+.map-error {
+  display: grid;
+  place-content: center;
+  gap: 14px;
+  height: 100%;
+  padding: 24px;
+  text-align: center;
+  color: var(--text, #1d2433);
+}
+.map-error__retry {
+  justify-self: center;
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--primary, #2d3ad6);
+  color: #fff;
+  font:
+    600 14px 'Inter',
+    system-ui,
+    sans-serif;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-btn,
+  .poi__icon,
+  .info-panel {
+    transition: none;
+    animation: none;
+  }
+}
+
+.info-panel__facts {
+  margin-top: 12px;
+}
+
+/* ---------- reveal after login (map controls) ---------- */
+.map-stack--left {
+  gap: 0; /* spacing lives in the items, so hidden ones take no room */
+}
+.map-stack--left > .map-reveal,
+.map-stack--left > .map-btn--theme {
+  margin-top: 10px;
+}
+.map-stack--left > :first-child {
+  margin-top: 0;
+}
+/* the day/night button is the only control kept while logged out: it rests at the bottom of the
+   stack and glides up to its place when the others appear */
+.map-btn--theme {
+  translate: 0 var(--theme-shift, 0px);
+  transition:
+    translate 0.7s cubic-bezier(0.25, 0.9, 0.3, 1) 0.1s,
+    transform 0.12s ease,
+    background-color 0.2s ease;
+}
+.map-reveal {
+  opacity: 1;
+  transform: none;
+  visibility: visible;
+  transition:
+    opacity 0.55s ease var(--d, 0s),
+    transform 0.7s cubic-bezier(0.25, 0.9, 0.3, 1) var(--d, 0s),
+    visibility 0s;
+}
+.map-reveal[data-open='false'] {
+  opacity: 0;
+  transform: translateY(14px) scale(0.9);
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.25s ease,
+    transform 0.25s ease,
+    visibility 0s linear 0.25s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .map-btn--theme,
+  .map-reveal,
+  .map-stack--left,
+  .map-stack--right,
+  .poi {
+    transition: none;
+  }
+}

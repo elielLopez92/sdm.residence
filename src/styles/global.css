@@ -1,0 +1,174 @@
+:root {
+  --bg: #f3f2ee;
+  --surface: #ffffff;
+  --text: #1d2433;
+  --muted: #6b7488;
+  --primary: #2d3ad6;
+  --primary-soft: rgba(45, 58, 214, 0.1);
+  --border: rgba(20, 30, 60, 0.1);
+  --map-bg: #f3f2ee;
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  --bg: #1b1f2b;
+  --surface: #232838;
+  --text: #e8ecf8;
+  --muted: #98a1ba;
+  --primary: #8b97ff;
+  --primary-soft: rgba(139, 151, 255, 0.16);
+  --border: rgba(255, 255, 255, 0.08);
+  --map-bg: #1b1f2b;
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family:
+    'Inter',
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior: none;
+}
+button {
+  font-family: inherit;
+}
+
+/* ---------- app shell ----------
+   The map is full-bleed (also under the navigation) so that the login backdrop and the app share
+   exactly the same canvas — nothing resizes or jumps when the navigation slides in. The nav is an
+   overlay; --nav-w / --nav-h tell the other pages and the map controls how much room it takes. */
+.app {
+  --nav-w: 0px;
+  --nav-h: calc(67px + env(safe-area-inset-bottom));
+  --inset-left: var(--nav-w);
+  --inset-bottom: var(--nav-h);
+  position: relative;
+  height: 100dvh;
+  overflow: hidden;
+}
+/* logged out: no navigation, so the map controls sit on the screen edges */
+.app[data-auth='out'] {
+  --inset-left: 0px;
+  --inset-bottom: 0px;
+}
+.app__main {
+  position: absolute;
+  inset: 0;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  padding-left: var(--nav-w);
+  padding-bottom: var(--nav-h);
+}
+.home-page {
+  position: absolute;
+  inset: 0;
+}
+.home-page[hidden] {
+  display: none;
+}
+.app__loading {
+  display: grid;
+  place-content: center;
+  height: 100%;
+  color: var(--muted);
+}
+@media (min-width: 900px) {
+  .app {
+    --nav-w: 96px;
+    --nav-h: 0px;
+  }
+}
+
+/* ---------- empty pages ---------- */
+.empty-page {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  height: 100%;
+  padding: 24px;
+  text-align: center;
+  animation: page-in 0.25s ease-out;
+}
+.empty-page h1 {
+  margin: 6px 0 0;
+  font-size: 26px;
+}
+.empty-page p {
+  margin: 0;
+  max-width: 320px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.empty-page__icon {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 24px;
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+.empty-page__badge {
+  margin-top: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .empty-page {
+    animation: none;
+  }
+}
+
+/* sign out (Profile) */
+.signout {
+  margin-top: 14px;
+  padding: 11px 22px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.signout:hover {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+.signout:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
